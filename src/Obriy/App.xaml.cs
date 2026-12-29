@@ -125,7 +125,11 @@ public partial class App : Application
         foreach (var window in Windows.OfType<Window>().ToList()) window.Close();
     }
 
-    private void ApplyTheme() => ThemeManager.Apply(Resources, ThemeManager.IsDark(Services.Settings.Theme));
+    private void ApplyTheme()
+    {
+        ThemeManager.Apply(Resources, ThemeManager.Current(Services.Settings), Services.Settings.Style);
+        foreach (var window in BrowserWindows) window.UpdateLook();
+    }
 
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
     {

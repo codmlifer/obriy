@@ -43,5 +43,27 @@ function confirmButton(button, action) {
 }
 
 function onData(render) {
-  host.addEventListener('message', e => render(e.data.data, e.data.notice));
+  host.addEventListener('message', e => { if ('data' in e.data) render(e.data.data, e.data.notice); });
 }
+
+// Стиль браузера. Останній запам'ятовуємо, щоб сторінка одразу відкривалася у своїх кольорах.
+const lookHandlers = [];
+let currentLook = null;
+function applyLook(look) {
+  currentLook = look;
+  const p = look.palette, root = document.documentElement.style;
+  const vars = { bg: p.surface, field: p.field, hover: p.hover, line: p.line, text: p.text, muted: p.muted, accent: p.accent, danger: p.danger, strip: p.strip };
+  for (const [name, value] of Object.entries(vars)) root.setProperty('--' + name, value);
+  root.colorScheme = parseInt(p.surface.slice(1, 3), 16) < 128 ? 'dark' : 'light';
+  for (const handler of lookHandlers) handler(look);
+}
+function onLook(handler) {
+  lookHandlers.push(handler);
+  if (currentLook) handler(currentLook);
+}
+host.addEventListener('message', e => {
+  if (!e.data.look) return;
+  applyLook(e.data.look);
+  localStorage.setItem('look', JSON.stringify(e.data.look));
+});
+try { const saved = JSON.parse(localStorage.getItem('look')); if (saved) applyLook(saved); } catch { }

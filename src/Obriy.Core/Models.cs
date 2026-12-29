@@ -8,6 +8,9 @@ public sealed class BrowserSettings
 {
     public SearchEngine SearchEngine { get; set; } = SearchEngine.Google;
     public ThemeChoice Theme { get; set; } = ThemeChoice.System;
+    public Place Style { get; set; } = Place.Steppe;
+    /// <summary>Чи рухається краєвид на новій вкладці.</summary>
+    public bool AnimateScene { get; set; } = true;
     public TrackingLevel Tracking { get; set; } = TrackingLevel.Balanced;
     /// <summary>Порожньо — сторінка нової вкладки.</summary>
     public string HomePage { get; set; } = "";
@@ -25,6 +28,8 @@ public sealed class BrowserSettings
         {
             case "searchEngine" when TryEnum<SearchEngine>(value, out var engine): SearchEngine = engine; return true;
             case "theme" when TryEnum<ThemeChoice>(value, out var theme): Theme = theme; return true;
+            case "style" when TryEnum<Place>(value, out var place): Style = place; return true;
+            case "animateScene" when bool.TryParse(value, out var b): AnimateScene = b; return true;
             case "tracking" when TryEnum<TrackingLevel>(value, out var level): Tracking = level; return true;
             case "homePage": HomePage = value.Trim(); return true;
             case "restoreSession" when bool.TryParse(value, out var b): RestoreSession = b; return true;

@@ -8,8 +8,11 @@
 <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
-<div id="sky"><div id="sun"></div><time id="clock"></time><form id="search"><input id="query" type="text" autocomplete="off" aria-label="Пошук або адреса сайту"></form></div><div id="land"><nav id="sites" aria-label="Часті сайти"></nav><p id="hint"></p></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<time id="clock"></time>
+<div id="panel"><form id="search"><input id="query" type="text" autocomplete="off" aria-label="Пошук або адреса сайту"></form><nav id="sites" aria-label="Часті сайти"></nav><p id="hint"></p></div>
 <script src="app.js"></script>
+<script src="scene.js"></script>
 <script src="newtab.js"></script>
 </body>
 </html>

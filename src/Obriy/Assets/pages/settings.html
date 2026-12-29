@@ -13,6 +13,8 @@
 <label class="setting"><span>Домашня сторінка<small>Якщо порожньо, відкривається нова вкладка</small></span><input type="text" data-key="homePage" placeholder="example.com"></label>
 <label class="setting"><span>Відновлювати вкладки після запуску</span><input type="checkbox" data-key="restoreSession"></label>
 <h2>Вигляд</h2>
+<fieldset id="places"><legend>Стиль задає краєвид нової вкладки й кольори всього браузера</legend></fieldset>
+<label class="setting"><span>Рухомий краєвид<small>Вимкніть, щоб заощадити заряд батареї</small></span><input type="checkbox" data-key="animateScene"></label>
 <label class="setting"><span>Тема</span><select data-key="theme"><option value="System">Як у Windows</option><option value="Light">Світла</option><option value="Dark">Темна</option></select></label>
 <label class="setting"><span>Показувати панель закладок</span><input type="checkbox" data-key="showBookmarksBar"></label>
 <h2>Приватність</h2>
@@ -21,6 +23,7 @@
 <div class="actions"><button id="clearHistory">Очистити історію</button><button id="clearSiteData">Очистити cookie та кеш</button><button id="clearPasswords">Видалити паролі та дані форм</button></div>
 <footer id="about"></footer></main>
 <script src="app.js"></script>
+<script src="scene.js"></script>
 <script src="settings.js"></script>
 </body>
 </html>

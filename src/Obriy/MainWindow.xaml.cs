@@ -41,7 +41,7 @@ public partial class MainWindow : Window
 
         if (isPrivate)
         {
-            ThemeManager.ApplyPrivate(Resources);
+            ThemeManager.Apply(Resources, Palettes.Private, services.Settings.Style);
             PrivateBadge.Visibility = Visibility.Visible;
         }
 
@@ -455,7 +455,7 @@ public partial class MainWindow : Window
         menu.Items.Add(new Separator());
         Item("Налаштування", "", () => OpenPage("settings"));
         Item("Вийти", "", App.Current.ExitAll);
-        if (IsPrivate) ThemeManager.ApplyPrivate(menu.Resources);
+        if (IsPrivate) ThemeManager.Apply(menu.Resources, Palettes.Private, _services.Settings.Style);
         menu.IsOpen = true;
     }
 

@@ -5,7 +5,19 @@ for (const field of fields)
 for (const id of ['clearHistory', 'clearSiteData', 'clearPasswords'])
   confirmButton($(id), () => send(id));
 
+// Мініатюри стилів: краєвиди перед заходом сонця
+const cards = {};
+for (const [id, place] of Object.entries(PLACES)) {
+  const canvas = el('canvas', { width: 420, height: 262 });
+  const input = el('input', { type: 'radio', name: 'style', value: id });
+  input.addEventListener('change', () => send('set', { key: 'style', value: id }));
+  $('places').append(el('label', {}, input, canvas, el('span', { textContent: place.name })));
+  drawScene(canvas.getContext('2d'), 420, 262, { place: id, date: new Date(2026, 8, 20, 18, 10), time: 12 });
+  cards[id] = input;
+}
+
 onData((data, notice) => {
+  cards[data.settings.style].checked = true;
   for (const field of fields) {
     const value = data.settings[field.dataset.key];
     if (field.type === 'checkbox') field.checked = value; else field.value = value;

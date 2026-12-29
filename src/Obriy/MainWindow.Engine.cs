@@ -425,6 +425,23 @@ public partial class MainWindow
         }
     }
 
+    private object Look() => new
+    {
+        style = _services.Settings.Style,
+        animate = _services.Settings.AnimateScene,
+        isPrivate = IsPrivate,
+        palette = IsPrivate ? Palettes.Private : ThemeManager.Current(_services.Settings),
+    };
+
+    /// <summary>Передає новий стиль уже відкритим внутрішнім сторінкам.</summary>
+    public void UpdateLook()
+    {
+        if (IsPrivate) ThemeManager.Apply(Resources, Palettes.Private, _services.Settings.Style);
+        var json = JsonSerializer.Serialize(new { look = Look() }, JsonFile.Options);
+        foreach (var tab in Tabs)
+            if (tab.Core is { } core && AddressParser.InternalPage(core.Source) is not null) core.PostWebMessageAsJson(json);
+    }
+
     private void Reply(CoreWebView2 core, string page, string query, string? notice = null)
     {
         object data = page switch
@@ -450,6 +467,6 @@ public partial class MainWindow
                 engineVersion = core.Environment.BrowserVersionString,
             },
         };
-        core.PostWebMessageAsJson(JsonSerializer.Serialize(new { page, data, notice }, JsonFile.Options));
+        core.PostWebMessageAsJson(JsonSerializer.Serialize(new { page, look = Look(), data, notice }, JsonFile.Options));
     }
 }
