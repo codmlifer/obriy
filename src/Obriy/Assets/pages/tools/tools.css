@@ -122,3 +122,8 @@ tbody tr:hover{background:var(--field)}tbody tr.selected{background:var(--hover)
 #overview ul{padding:0;margin:0;list-style:none;max-width:760px}
 #overview li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between}
 #overview li.bad>span{color:var(--danger)}
+@media (max-width:640px){
+  #bar{align-items:flex-start}
+  #tabs{flex-wrap:wrap}
+  #tabs button{font-size:13px;padding:5px 8px}
+}
