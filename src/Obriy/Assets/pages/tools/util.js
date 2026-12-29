@@ -85,6 +85,6 @@ function deviceAgent(device, own) {
   if (!device.system) return { userAgent: '' };
   const phone = device.system === 'android';
   return { userAgent: `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 ${phone ? 'Mobile ' : ''}Safari/537.36`, platform: 'Linux armv81',
-    userAgentMetadata: { brands: [{ brand: 'Chromium', version }], platform: 'Android', platformVersion: '15.0.0', architecture: '', model: device.name, mobile: phone } };
+    userAgentMetadata: { brands: [{ brand: 'Chromium', version }], platform: 'Android', platformVersion: '15.0.0', architecture: '', model: device.name.match(/^[\x20-\x7e]*/)[0].replace(/[\s,]+$/, ''), mobile: phone } };
 }
 if (typeof module !== 'undefined') module.exports = { breakpointsOf, deviceAgent, bytes, duration, shortName, toCurl, styleText, overridden, highlight };

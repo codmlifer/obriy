@@ -39,6 +39,8 @@ test('назва браузера відповідає пристрою', () => 
   assert.match(deviceAgent({ system: 'android', name: 'x' }, own).userAgent, /Chrome\/143\.0\.0\.0 Mobile/);
   assert.doesNotMatch(deviceAgent({ system: 'tablet', name: 'x' }, own).userAgent, /Mobile/);
   assert.equal(deviceAgent({ system: '' }, own).userAgent, '');
+  // Рушій відхиляє назву моделі з кирилицею
+  assert.equal(deviceAgent({ system: 'android', name: 'Galaxy Z Fold, складений' }, own).userAgentMetadata.model, 'Galaxy Z Fold');
 });
 test('усі сторінки посилаються на наявні файли, а скрипти без синтаксичних помилок', () => {
   const root = path.join(__dirname, '../../src/Obriy/Assets/pages');
