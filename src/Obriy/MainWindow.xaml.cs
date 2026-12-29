@@ -445,7 +445,7 @@ public partial class MainWindow : Window
         Item("Збільшити масштаб", "Ctrl++", () => ZoomBy(1.1), ready);
         Item("Зменшити масштаб", "Ctrl+−", () => ZoomBy(1 / 1.1), ready);
         Item("Звичайний масштаб", "Ctrl+0", () => ZoomBy(0), ready);
-        Item("На весь екран", "F11", () => SetFullScreen(!_fullScreen));
+        Item("На весь екран", "F11", ToggleFullScreen);
         menu.Items.Add(new Separator());
         Item("Знайти на сторінці", "Ctrl+F", OpenFind, ready);
         Item("Друк", "Ctrl+P", () => _active?.Core?.ShowPrintUI(), ready);
@@ -517,7 +517,7 @@ public partial class MainWindow : Window
             (ModifierKeys.Alt, Key.Left) => () => _active?.Core?.GoBack(),
             (ModifierKeys.Alt, Key.Right) => () => _active?.Core?.GoForward(),
             (ModifierKeys.Alt, Key.Home) => GoHome,
-            (ModifierKeys.None, Key.F11) => () => SetFullScreen(!_fullScreen),
+            (ModifierKeys.None, Key.F11) => ToggleFullScreen,
             (ModifierKeys.None, Key.F12) => () => _active?.Core?.OpenDevToolsWindow(),
             (ModifierKeys.None, Key.Escape) when FindRow.Visibility == Visibility.Visible => () => CloseFind(focusPage: true),
             _ => null,
@@ -547,6 +547,17 @@ public partial class MainWindow : Window
         MaximizeBtn.Content = maximized ? "\uE923" : "\uE922";
         // Розгорнуте вікно Windows виводить верхню рамку за край екрана.
         Root.Margin = new Thickness(0, maximized && !_fullScreen ? 7 : 0, 0, 0);
+    }
+
+    private async void ToggleFullScreen()
+    {
+        SetFullScreen(!_fullScreen);
+        if (!_fullScreen) { HideNotice(); return; }
+        // Панелі сховано, тож підказуємо, як повернутися.
+        Action exit = ToggleFullScreen;
+        ShowNotice("Щоб вийти з повноекранного режиму, натисніть F11", "Вийти", exit);
+        await Task.Delay(TimeSpan.FromSeconds(4));
+        if (_noticeAction == exit) HideNotice();
     }
 
     private void SetFullScreen(bool on)

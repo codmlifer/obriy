@@ -31,4 +31,5 @@ input,select{background:var(--field);border:1px solid var(--line);border-radius:
 .setting input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
 .actions{display:flex;flex-wrap:wrap;gap:10px;padding:10px 0}
 #notice{color:var(--accent);min-height:24px;margin:4px 0}
+#notice:empty{display:none}
 footer{color:var(--muted);font-size:13px;margin-top:36px}
