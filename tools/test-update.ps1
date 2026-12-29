@@ -41,7 +41,10 @@ try {
   Wait-Until 'завершення інсталятора' { -not (Get-Process | Where-Object Name -like 'Obriy-99*') }
   if (Get-Process Obriy -ErrorAction SilentlyContinue) { throw 'Після звичайного закриття браузер не мав запускатися знову' }
 
-  $again = Start-Process $file -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$app`"", '/RELAUNCH=1', "/PROFILE=`"$data`"" -PassThru -Wait
+  $again = Start-Process $file -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$app`"", '/RELAUNCH=1', "/PROFILE=`"$data`"" -PassThru
+  $null = $again.Handle # без цього код завершення буде недоступний
+  # Не -Wait: він чекав би й на браузер, який інсталятор запускає
+  if (-not $again.WaitForExit(60000)) { throw 'Інсталятор не завершився за хвилину' }
   if ($again.ExitCode) { throw "Інсталятор завершився з кодом $($again.ExitCode)" }
   Wait-Until 'перезапуск після оновлення' { (Get-CimInstance Win32_Process -Filter "Name='Obriy.exe'").CommandLine -like "*--restore*$data*" } 20
 }
