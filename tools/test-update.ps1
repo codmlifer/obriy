@@ -14,10 +14,14 @@ Copy-Item $Setup $file
 
 function Wait-Until([string]$What, [scriptblock]$Test, [int]$Seconds = 60) {
   for ($i = 0; $i -lt $Seconds * 2; $i++) { if (& $Test) { "готово: $What"; return }; Start-Sleep -Milliseconds 500 }
-  Get-Content "$data/errors.log", "$data/update.log" -Tail 40 -ErrorAction SilentlyContinue
+  '--- діагностика ---'
+  Get-Content "$data/errors.log", "$data/update.log", "$root/server.log" -Tail 40 -ErrorAction SilentlyContinue
+  Get-ChildItem $data -Depth 1 -ErrorAction SilentlyContinue | ForEach-Object FullName
+  Get-Process | Where-Object { $_.MainWindowTitle -or $_.Name -like 'Obriy*' } | ForEach-Object { "$($_.Name) $($_.Id) «$($_.MainWindowTitle)»" }
+  (Get-ChildItem "${env:ProgramFiles(x86)}/Microsoft/EdgeWebView/Application" -ErrorAction SilentlyContinue).Name
   throw "Не дочекалися: $What"
 }
-$server = Start-Process python -ArgumentList '-m', 'http.server', '8900', '--bind', '127.0.0.1', '-d', $site -PassThru -WindowStyle Hidden
+$server = Start-Process python -ArgumentList '-m', 'http.server', '8900', '--bind', '127.0.0.1', '-d', $site -PassThru -RedirectStandardError "$root/server.log"
 try {
   $install = Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$app`"" -PassThru -Wait
   if ($install.ExitCode) { throw "Інсталятор завершився з кодом $($install.ExitCode)" }

@@ -71,11 +71,6 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Compress-Archive dist/app/* "dist/Obriy-$env:VERSION-portable.zip"
 
-      - name: Перевірити встановлення й автооновлення
-        shell: pwsh
-        timeout-minutes: 5
-        run: ./tools/test-update.ps1 -Setup "dist/Obriy-${{ steps.version.outputs.version }}-setup.exe"
-
       - uses: actions/upload-artifact@v7
         with:
           name: Obriy-${{ steps.version.outputs.version }}
@@ -84,6 +79,11 @@ jobs:
             dist/*.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Перевірити встановлення й автооновлення
+        shell: pwsh
+        timeout-minutes: 5
+        run: ./tools/test-update.ps1 -Setup "dist/Obriy-${{ steps.version.outputs.version }}-setup.exe"
 
   release:
     if: github.ref_type == 'tag'
