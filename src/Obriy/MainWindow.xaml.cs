@@ -56,7 +56,7 @@ public partial class MainWindow : Window
 
         _sessionTimer.Tick += (_, _) => { _sessionTimer.Stop(); App.Current.SaveSession(); };
         StateChanged += (_, _) => UpdateFrame();
-        SizeChanged += (_, _) => { if (WindowState == WindowState.Maximized) UpdateFrame(); };
+        SizeChanged += (_, _) => { UpdateFrame(); };
         LocationChanged += (_, _) => SuggestPopup.IsOpen = false;
         Deactivated += (_, _) => SuggestPopup.IsOpen = false;
         PreviewKeyDown += OnShortcut;
@@ -546,7 +546,6 @@ public partial class MainWindow : Window
     {
         var maximized = WindowState == WindowState.Maximized;
         MaximizeBtn.Content = maximized ? "\uE923" : "\uE922";
-        // Розгорнуте вікно Windows виводить рамку за край екрана — відступаємо рівно на цю частину.
         SetFrameMargin();
         // Остаточну рамку Windows застосовує вже після зміни стану, тому рахуємо ще раз.
         Dispatcher.BeginInvoke(DispatcherPriority.Background, SetFrameMargin);
@@ -555,7 +554,8 @@ public partial class MainWindow : Window
     private void SetFrameMargin()
     {
         if (IsClosing) return;
-        Root.Margin = WindowState == WindowState.Maximized && !_fullScreen ? WindowBounds.Overflow(this) : new Thickness(0);
+        // WindowChrome зсуває вміст за бічні рамки, а розгорнуте вікно ще й виходить за край екрана.
+        Root.Margin = WindowBounds.Overflow(this, Root, WindowState == WindowState.Maximized && !_fullScreen);
     }
 
     private async void ToggleFullScreen()

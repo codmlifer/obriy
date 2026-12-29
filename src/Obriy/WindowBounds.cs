@@ -21,20 +21,40 @@ internal static class WindowBounds
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
     [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
 
-    /// <summary>Наскільки вміст вікна виступає за робочу область монітора з кожного боку.</summary>
-    public static Thickness Overflow(Window window)
+    /// <summary>Наскільки місце, відведене вмісту, виступає за видиму частину вікна з кожного боку.</summary>
+    public static Thickness Overflow(Window window, FrameworkElement content, bool insideWorkArea)
     {
         var handle = new WindowInteropHelper(window).Handle;
-        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
         var origin = new NativePoint();
-        if (handle == IntPtr.Zero || !GetClientRect(handle, out var client) || !ClientToScreen(handle, ref origin)
-            || !GetMonitorInfo(MonitorFromWindow(handle, 2), ref info))
+        if (handle == IntPtr.Zero || VisualTreeHelper.GetParent(content) is not UIElement slot
+            || PresentationSource.FromVisual(slot) is null
+            || !GetClientRect(handle, out var visible) || !ClientToScreen(handle, ref origin))
             return new Thickness(0);
+        visible = new Rect
+        {
+            Left = origin.X, Top = origin.Y, Right = origin.X + visible.Right, Bottom = origin.Y + visible.Bottom,
+        };
+
+        if (insideWorkArea)
+        {
+            var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+            if (GetMonitorInfo(MonitorFromWindow(handle, 2), ref info))
+                visible = new Rect
+                {
+                    Left = Math.Max(visible.Left, info.Work.Left),
+                    Top = Math.Max(visible.Top, info.Work.Top),
+                    Right = Math.Min(visible.Right, info.Work.Right),
+                    Bottom = Math.Min(visible.Bottom, info.Work.Bottom),
+                };
+        }
+
+        var start = slot.PointToScreen(new Point(0, 0));
+        var end = slot.PointToScreen(new Point(slot.RenderSize.Width, slot.RenderSize.Height));
         var dpi = VisualTreeHelper.GetDpi(window);
         return new Thickness(
-            Math.Max(0, info.Work.Left - origin.X) / dpi.DpiScaleX,
-            Math.Max(0, info.Work.Top - origin.Y) / dpi.DpiScaleY,
-            Math.Max(0, origin.X + client.Right - info.Work.Right) / dpi.DpiScaleX,
-            Math.Max(0, origin.Y + client.Bottom - info.Work.Bottom) / dpi.DpiScaleY);
+            Math.Max(0, visible.Left - start.X) / dpi.DpiScaleX,
+            Math.Max(0, visible.Top - start.Y) / dpi.DpiScaleY,
+            Math.Max(0, end.X - visible.Right) / dpi.DpiScaleX,
+            Math.Max(0, end.Y - visible.Bottom) / dpi.DpiScaleY);
     }
 }
