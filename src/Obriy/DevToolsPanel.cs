@@ -33,6 +33,7 @@ public sealed class DevToolsPanel : IDisposable
         ("Debugger.disable", "{}"), ("Overlay.disable", "{}"), ("CSS.disable", "{}"), ("DOM.disable", "{}"),
         ("Network.setCacheDisabled", "{\"cacheDisabled\":false}"), ("Network.disable", "{}"), ("Log.disable", "{}"), ("Runtime.disable", "{}"),
         ("Emulation.clearDeviceMetricsOverride", "{}"), ("Emulation.setTouchEmulationEnabled", "{\"enabled\":false}"),
+        ("Emulation.setEmitTouchEventsForMouse", "{\"enabled\":false}"), ("Emulation.setUserAgentOverride", "{\"userAgent\":\"\"}"),
         ("Emulation.setEmulatedMedia", "{\"features\":[]}"), ("Emulation.setEmulatedVisionDeficiency", "{\"type\":\"none\"}"),
         ("Page.disable", "{}"),
     ];
@@ -50,6 +51,8 @@ public sealed class DevToolsPanel : IDisposable
     public event Action? CloseRequested;
     public event Action<string>? DockRequested;
     public event Action<string>? OpenRequested;
+    /// <summary>Показати сторінку у вікні заданого розміру (у CSS-пікселях); null — на все місце.</summary>
+    public event Action<System.Windows.Size?>? FrameRequested;
 
     public DevToolsPanel(CoreWebView2 target, Func<object> state)
     {
@@ -125,6 +128,10 @@ public sealed class DevToolsPanel : IDisposable
             case "close": CloseRequested?.Invoke(); break;
             case "dock": DockRequested?.Invoke(Text("side")); break;
             case "open" when AddressParser.IsWeb(Text("url")): OpenRequested?.Invoke(Text("url")); break;
+            case "frame":
+                double width = root.GetProperty("width").GetDouble(), height = root.GetProperty("height").GetDouble();
+                FrameRequested?.Invoke(width >= 50 && height >= 50 && width <= 7680 && height <= 7680 ? new System.Windows.Size(width, height) : null);
+                break;
             case "cdp":
                 var id = root.GetProperty("id").GetInt32();
                 var parameters = root.TryGetProperty("params", out var p) ? p.GetRawText() : "{}";

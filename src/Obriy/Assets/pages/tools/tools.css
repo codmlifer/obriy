@@ -127,3 +127,18 @@ tbody tr:hover{background:var(--field)}tbody tr.selected{background:var(--hover)
   #tabs{flex-wrap:wrap}
   #tabs button{font-size:13px;padding:5px 8px}
 }
+/* Екрани */
+#screens .files button{display:flex;width:100%;justify-content:space-between;gap:10px;border-radius:0;padding:4px 12px}
+#screens .files small{color:var(--muted)}
+#screens .files .on{background:var(--hover);box-shadow:inset 3px 0 var(--accent)}
+#screens input[type=number]{width:72px}
+#screenInfo{padding:0 12px 16px}
+#screenInfo .group{padding-left:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.problem button{background:var(--field)}
+.chips button:hover,.problem button:hover{background:var(--hover)}
+.problem{padding:5px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 14px;padding-top:16px;align-items:start}
+.shot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px;text-align:left;white-space:normal}
+.shot img{align-self:center;max-width:100%;max-height:220px;border-radius:5px;border:3px solid var(--text);margin-bottom:5px}
+.shot small{color:var(--muted)}.shot .bad{color:var(--danger)}

@@ -35,6 +35,13 @@ public partial class MainWindow
             _services.MarkDirty("settings");
             ArrangeTools();
         };
+        tools.FrameRequested += size =>
+        {
+            tab.Frame = size;
+            // Масштаб сторінки спотворив би розміри екрана
+            if (size is not null && tab.View is { } view) view.ZoomFactor = 1;
+            ArrangeFrame(tab);
+        };
         if (command is not null) tools.Command(command);
         ToolsHost.Children.Add(tools.View);
         ArrangeTools();
@@ -56,6 +63,8 @@ public partial class MainWindow
     {
         if (tab.Tools is not { } tools) return;
         tab.Tools = null;
+        tab.Frame = null;
+        ArrangeFrame(tab);
         ToolsHost.Children.Remove(tools.View);
         tools.Dispose();
         ArrangeTools();
@@ -65,6 +74,7 @@ public partial class MainWindow
     private void ArrangeTools()
     {
         var tools = _active?.Tools;
+        if (_active is not null) ArrangeFrame(_active);
         foreach (UIElement view in ToolsHost.Children)
             view.Visibility = view == tools?.View ? Visibility.Visible : Visibility.Collapsed;
 
@@ -104,6 +114,40 @@ public partial class MainWindow
             Grid.SetColumn(element, right ? index : 0);
             Grid.SetRow(element, right ? 0 : index);
         }
+    }
+
+    private void ViewHost_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_active is { Frame: not null } tab) ArrangeFrame(tab);
+    }
+
+    /// <summary>Екран пристрою стоїть посередині; якщо не вміщається, зменшується разом із вмістом.</summary>
+    private void ArrangeFrame(BrowserTab tab)
+    {
+        if (tab.View is { } view)
+        {
+            var scale = 1.0;
+            if (tab.Frame is { } size)
+            {
+                const double margin = 14;
+                double width = ViewHost.ActualWidth - 2 * margin, height = ViewHost.ActualHeight - 2 * margin;
+                scale = Math.Max(.05, Math.Min(1, Math.Min(width / size.Width, height / size.Height)));
+                view.Width = Math.Round(size.Width * scale);
+                view.Height = Math.Round(size.Height * scale);
+                view.HorizontalAlignment = HorizontalAlignment.Center;
+                view.VerticalAlignment = VerticalAlignment.Center;
+                DeviceFrame.Width = view.Width + 14;
+                DeviceFrame.Height = view.Height + 14;
+                tab.Tools?.Command(new { cmd = "framed", scale });
+            }
+            else
+            {
+                view.Width = view.Height = double.NaN;
+                view.HorizontalAlignment = HorizontalAlignment.Stretch;
+                view.VerticalAlignment = VerticalAlignment.Stretch;
+            }
+        }
+        DeviceFrame.Visibility = _active?.Frame is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void ToolsSplitter_DragCompleted(object sender, DragCompletedEventArgs e)

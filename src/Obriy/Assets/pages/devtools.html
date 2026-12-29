@@ -15,6 +15,7 @@
     <button role="tab" data-panel="network">Мережа</button>
     <button role="tab" data-panel="sources">Код</button>
     <button role="tab" data-panel="storage">Сховище</button>
+    <button role="tab" data-panel="screens">Екрани</button>
     <button role="tab" data-panel="overview">Огляд</button>
   </nav>
   <button id="dock"></button>
@@ -55,6 +56,7 @@
     <div class="pane files"><div id="stores" class="scroll"></div></div>
     <div class="pane"><div class="tools"><input id="storeFilter" type="search" placeholder="Фільтр"><button id="storeAdd">Додати</button><button id="storeReload">Оновити</button><button id="storeClear">Видалити все</button></div><div class="scroll"><table id="entries"><thead></thead><tbody></tbody></table><p id="storeEmpty" class="empty"></p></div></div>
   </section>
+  <section id="screens" class="split" hidden></section>
   <section id="overview" class="scroll" hidden></section>
 </main>
 <script src="app.js"></script>
@@ -67,6 +69,7 @@
 <script src="tools/sources.js"></script>
 <script src="tools/storage.js"></script>
 <script src="tools/overview.js"></script>
+<script src="tools/screens.js"></script>
 <script src="tools/start.js"></script>
 </body>
 </html>

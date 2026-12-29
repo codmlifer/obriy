@@ -44,6 +44,9 @@ public sealed class BrowserTab : INotifyPropertyChanged
     /// <summary>Інструменти розробника, якщо їх відкрито для цієї вкладки.</summary>
     public DevToolsPanel? Tools { get; set; }
 
+    /// <summary>Розмір екрана, який емулюють інструменти розробника; null — сторінка займає все місце.</summary>
+    public System.Windows.Size? Frame { get; set; }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)

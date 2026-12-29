@@ -66,4 +66,25 @@ function highlight(line) {
   if (last < line.length) out.push(['', line.slice(last)]);
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { bytes, duration, shortName, toCurl, styleText, overridden, highlight };
+/** Ширини з медіазапитів, на яких змінюється розмітка, за зростанням. */
+function breakpointsOf(queries) {
+  const found = new Set();
+  for (const text of queries)
+    for (const m of text.matchAll(/(?:(min|max)-width\s*:\s*|width\s*([<>])=?\s*)([\d.]+)(px|r?em)|([\d.]+)(px|r?em)(?=\s*[<>]=?\s*width)/g)) {
+      const px = Math.floor((m[3] ?? m[5]) * ((m[4] ?? m[6]) === 'px' ? 1 : 16));
+      if (px >= 50 && px <= 7680) found.add(px);
+    }
+  return [...found].sort((a, b) => a - b);
+}
+
+/** Як пристрій називає себе сайтам. Порожня назва повертає справжню. */
+function deviceAgent(device, own) {
+  const version = own.match(/Chrome\/(\d+)/)?.[1] ?? '140';
+  if (device.system === 'ios') return { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1', platform: 'iPhone' };
+  if (device.system === 'ipad') return { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15', platform: 'MacIntel' };
+  if (!device.system) return { userAgent: '' };
+  const phone = device.system === 'android';
+  return { userAgent: `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 ${phone ? 'Mobile ' : ''}Safari/537.36`, platform: 'Linux armv81',
+    userAgentMetadata: { brands: [{ brand: 'Chromium', version }], platform: 'Android', platformVersion: '15.0.0', architecture: '', model: device.name, mobile: phone } };
+}
+if (typeof module !== 'undefined') module.exports = { breakpointsOf, deviceAgent, bytes, duration, shortName, toCurl, styleText, overridden, highlight };
