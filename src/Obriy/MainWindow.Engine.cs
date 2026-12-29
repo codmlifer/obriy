@@ -232,9 +232,11 @@ public partial class MainWindow
             var background = Keyboard.Modifiers == ModifierKeys.Control;
             var tab = AddTab(null, activate: !background, index: Tabs.IndexOf(opener) + 1);
             if (AddressParser.IsWeb(e.Uri)) { tab.Url = e.Uri; tab.Title = AddressParser.HostOf(e.Uri); }
+            if (tab == _active) UpdateAddress(force: true);
             await EnsureViewAsync(tab);
             if (tab.Core is not null) e.NewWindow = tab.Core;
             e.Handled = true;
+            FocusPage(tab);
         }
         finally { deferral.Complete(); }
     }

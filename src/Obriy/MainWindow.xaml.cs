@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private Point _dragStart;
     private Action? _noticeAction;
     private bool _settingAddress;
+    private bool _addressEdited; // користувач друкує в адресному рядку — не перебиваємо його
     private bool _fullScreen;
     private WindowState _stateBeforeFullScreen;
 
@@ -111,8 +112,14 @@ public partial class MainWindow : Window
         ArrangeViews();
         UpdateAddress(force: true);
         UpdateToolbar();
+        FocusPage(tab);
         SessionChanged();
     }
+
+    private void FocusPage(BrowserTab tab) => Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+    {
+        if (tab == _active && tab.Core is not null) tab.View?.Focus();
+    });
 
     private void CloseTab(BrowserTab tab)
     {
@@ -221,8 +228,9 @@ public partial class MainWindow : Window
     private void UpdateAddress(bool force = false)
     {
         if (_active is null) return;
-        if (force || !AddressBox.IsKeyboardFocusWithin)
+        if (force || !AddressBox.IsKeyboardFocusWithin || !_addressEdited)
         {
+            _addressEdited = false;
             _settingAddress = true;
             AddressBox.Text = AddressParser.ToDisplay(_active.Url);
             _settingAddress = false;
@@ -256,6 +264,7 @@ public partial class MainWindow : Window
     {
         AddressHint.Visibility = AddressBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (_settingAddress || !AddressBox.IsKeyboardFocusWithin) return;
+        _addressEdited = true;
 
         var text = AddressBox.Text.Trim();
         if (text.Length == 0) { SuggestPopup.IsOpen = false; return; }
