@@ -15,6 +15,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Тести
+        run: dotnet test tests/Obriy.Tests -c Release
+
   build:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -36,9 +47,6 @@ jobs:
             throw "Тег $env:GITHUB_REF_NAME не збігається з версією $version у Directory.Build.props"
           }
           "version=$version" >> $env:GITHUB_OUTPUT
-
-      - name: Тести
-        run: dotnet test tests/Obriy.Tests -c Release
 
       - name: Зібрати застосунок
         run: dotnet publish src/Obriy -c Release -r win-x64 --self-contained -p:DebugType=none -o dist/app
@@ -72,13 +80,13 @@ jobs:
 
   release:
     if: github.ref_type == 'tag'
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: Obriy-${{ needs.build.outputs.version }}
           path: dist
