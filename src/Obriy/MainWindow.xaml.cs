@@ -111,6 +111,7 @@ public partial class MainWindow : Window
         tab.IsActive = true;
         _ = EnsureViewAsync(tab);
         ArrangeViews();
+        ArrangeTools();
         UpdateAddress(force: true);
         UpdateToolbar();
         FocusPage(tab);
@@ -451,7 +452,7 @@ public partial class MainWindow : Window
         Item("Знайти на сторінці", "Ctrl+F", OpenFind, ready);
         Item("Друк", "Ctrl+P", () => _active?.Core?.ShowPrintUI(), ready);
         Item("Зберегти сторінку", "Ctrl+S", SavePage, ready);
-        Item("Інструменти розробника", "F12", () => _active?.Core?.OpenDevToolsWindow(), ready);
+        Item("Інструменти розробника", "F12", ToggleTools, ready);
         menu.Items.Add(new Separator());
         Item("Налаштування", "", () => OpenPage("settings"));
         Item("Вийти", "", App.Current.ExitAll);
@@ -511,7 +512,7 @@ public partial class MainWindow : Window
             (ModifierKeys.Control, Key.H) => () => OpenPage("history"),
             (ModifierKeys.Control, Key.J) => () => OpenPage("downloads"),
             (ModifierKeys.Control | ModifierKeys.Shift, Key.O) => () => OpenPage("bookmarks"),
-            (ModifierKeys.Control, Key.F) => OpenFind,
+            (ModifierKeys.Control, Key.F) when _active?.Tools?.View.IsKeyboardFocusWithin != true => OpenFind,
             (ModifierKeys.Control, Key.P) => () => _active?.Core?.ShowPrintUI(),
             (ModifierKeys.Control, Key.S) => SavePage,
             (ModifierKeys.Control, Key.R) or (ModifierKeys.None, Key.F5) => () => _active?.Core?.Reload(),
@@ -519,7 +520,9 @@ public partial class MainWindow : Window
             (ModifierKeys.Alt, Key.Right) => () => _active?.Core?.GoForward(),
             (ModifierKeys.Alt, Key.Home) => GoHome,
             (ModifierKeys.None, Key.F11) => ToggleFullScreen,
-            (ModifierKeys.None, Key.F12) => () => _active?.Core?.OpenDevToolsWindow(),
+            (ModifierKeys.None, Key.F12) or (ModifierKeys.Control | ModifierKeys.Shift, Key.I) => ToggleTools,
+            (ModifierKeys.Control | ModifierKeys.Shift, Key.J) => () => { if (_active is not null) OpenTools(_active, new { cmd = "show", panel = "console" }); },
+            (ModifierKeys.Control | ModifierKeys.Shift, Key.C) => () => { if (_active is not null) OpenTools(_active, new { cmd = "pick" }); },
             (ModifierKeys.None, Key.Escape) when FindRow.Visibility == Visibility.Visible => () => CloseFind(focusPage: true),
             _ => null,
         };

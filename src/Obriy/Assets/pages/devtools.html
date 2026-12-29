@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Інструменти розробника</title>
+<link rel="stylesheet" href="tools/tools.css">
+</head>
+<body>
+<header id="bar">
+  <button id="pick" title="Вибрати елемент на сторінці (Ctrl+Shift+C)" aria-pressed="false">Вказати</button>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-panel="elements">Елементи</button>
+    <button role="tab" data-panel="console">Консоль<b id="errors" hidden></b></button>
+    <button role="tab" data-panel="network">Мережа</button>
+    <button role="tab" data-panel="sources">Код</button>
+    <button role="tab" data-panel="storage">Сховище</button>
+    <button role="tab" data-panel="overview">Огляд</button>
+  </nav>
+  <button id="dock"></button>
+  <button id="close" title="Закрити (F12)" aria-label="Закрити">✕</button>
+</header>
+<p id="status" role="status" hidden></p>
+<main>
+  <section id="elements" class="split">
+    <div class="pane">
+      <div class="tools"><input id="domSearch" type="search" placeholder="Текст, селектор або XPath"><span id="domFound"></span><button id="editHtml">Змінити HTML</button></div>
+      <div id="tree" class="scroll code" tabindex="0" role="tree"></div>
+      <div id="crumbs"></div>
+    </div>
+    <div class="pane side">
+      <div class="tools"><button data-side="rules" class="on">Стилі</button><button data-side="computed">Обчислені</button><button data-side="box">Розміри</button></div>
+      <div id="side" class="scroll"></div>
+    </div>
+  </section>
+  <section id="console" hidden>
+    <div class="tools"><input id="logFilter" type="search" placeholder="Фільтр"><select id="logLevel" aria-label="Рівень"><option value="">Усі повідомлення</option><option value="error">Помилки</option><option value="warning">Попередження</option><option value="info">Інформація</option></select><label><input id="keepLog" type="checkbox">Не очищати під час переходу</label><button id="clearLog">Очистити</button></div>
+    <div id="log" class="scroll code"></div>
+    <div id="prompt"><textarea id="input" rows="1" spellcheck="false" autocomplete="off" placeholder="Введіть JavaScript і натисніть Enter" aria-label="Команда JavaScript"></textarea><div id="hints" hidden></div></div>
+  </section>
+  <section id="network" class="split" hidden>
+    <div class="pane">
+      <div class="tools"><input id="netFilter" type="search" placeholder="Фільтр за адресою"><select id="netType" aria-label="Тип"><option value="">Усі типи</option><option value="Document">Документи</option><option value="Fetch,XHR">Fetch і XHR</option><option value="Script">Скрипти</option><option value="Stylesheet">Стилі</option><option value="Image">Зображення</option><option value="Font">Шрифти</option><option value="Media">Медіа</option></select><select id="netSpeed" aria-label="Швидкість"><option value="">Без обмежень</option><option value="fast">Швидкий 4G</option><option value="slow">Повільний 3G</option><option value="off">Без мережі</option></select><label><input id="noCache" type="checkbox">Без кешу</label><label><input id="keepNet" type="checkbox">Не очищати</label><button id="clearNet">Очистити</button></div>
+      <div class="scroll"><table id="requests"><thead><tr><th>Назва</th><th>Стан</th><th>Метод</th><th>Тип</th><th>Розмір</th><th>Час</th><th class="wide">Хронологія</th></tr></thead><tbody></tbody></table><p id="netEmpty" class="empty"></p></div>
+      <div id="netTotal" class="foot"></div>
+    </div>
+    <div class="pane side" id="request" hidden></div>
+  </section>
+  <section id="sources" class="split three" hidden>
+    <div class="pane files"><div class="tools"><input id="fileFilter" type="search" placeholder="Знайти файл"></div><div id="files" class="scroll"></div></div>
+    <div class="pane"><div class="tools"><span id="fileName">Виберіть файл ліворуч</span><input id="fileSearch" type="search" placeholder="Знайти у файлі"></div><div id="code" class="scroll code" tabindex="0"></div></div>
+    <div class="pane side"><div class="tools" id="steps"><button data-step="resume">Продовжити</button><button data-step="stepOver">Крок</button><button data-step="stepInto">Увійти</button><button data-step="stepOut">Вийти</button></div><div id="debug" class="scroll"></div></div>
+  </section>
+  <section id="storage" class="split" hidden>
+    <div class="pane files"><div id="stores" class="scroll"></div></div>
+    <div class="pane"><div class="tools"><input id="storeFilter" type="search" placeholder="Фільтр"><button id="storeAdd">Додати</button><button id="storeReload">Оновити</button><button id="storeClear">Видалити все</button></div><div class="scroll"><table id="entries"><thead></thead><tbody></tbody></table><p id="storeEmpty" class="empty"></p></div></div>
+  </section>
+  <section id="overview" class="scroll" hidden></section>
+</main>
+<script src="app.js"></script>
+<script src="tools/util.js"></script>
+<script src="tools/core.js"></script>
+<script src="tools/values.js"></script>
+<script src="tools/elements.js"></script>
+<script src="tools/console.js"></script>
+<script src="tools/network.js"></script>
+<script src="tools/sources.js"></script>
+<script src="tools/storage.js"></script>
+<script src="tools/overview.js"></script>
+<script src="tools/start.js"></script>
+</body>
+</html>

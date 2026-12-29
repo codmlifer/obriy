@@ -25,6 +25,8 @@ jobs:
           dotnet-version: 10.0.x
       - name: Тести
         run: dotnet test tests/Obriy.Tests -c Release
+      - name: Тести сторінок
+        run: node --test tests/pages/util.test.js
 
   build:
     runs-on: windows-latest

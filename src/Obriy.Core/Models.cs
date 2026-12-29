@@ -17,6 +17,10 @@ public sealed class BrowserSettings
     public bool RestoreSession { get; set; } = true;
     public bool ShowBookmarksBar { get; set; } = true;
     public bool SavePasswords { get; set; } = true;
+    /// <summary>Де стоять інструменти розробника: bottom або right.</summary>
+    public string ToolsDock { get; set; } = "bottom";
+    public double ToolsHeight { get; set; } = 340;
+    public double ToolsWidth { get; set; } = 520;
     public double WindowWidth { get; set; } = 1280;
     public double WindowHeight { get; set; } = 820;
     public bool WindowMaximized { get; set; }

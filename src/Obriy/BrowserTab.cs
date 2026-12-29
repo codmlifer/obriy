@@ -41,6 +41,9 @@ public sealed class BrowserTab : INotifyPropertyChanged
     /// <summary>Рушій вкладки; null, доки він не готовий.</summary>
     public CoreWebView2? Core { get; set; }
 
+    /// <summary>Інструменти розробника, якщо їх відкрито для цієї вкладки.</summary>
+    public DevToolsPanel? Tools { get; set; }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)

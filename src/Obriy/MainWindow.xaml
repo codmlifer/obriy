@@ -265,6 +265,11 @@
       </Grid>
     </StackPanel>
 
-    <Grid x:Name="ViewHost" Grid.Row="4" Background="{DynamicResource Surface}" ClipToBounds="True" />
+    <Grid x:Name="ContentGrid" Grid.Row="4">
+      <Grid x:Name="ViewHost" Background="{DynamicResource Surface}" ClipToBounds="True" />
+      <GridSplitter x:Name="ToolsSplitter" Visibility="Collapsed" Background="{DynamicResource Line}" Focusable="False"
+                    ResizeBehavior="PreviousAndNext" DragCompleted="ToolsSplitter_DragCompleted" />
+      <Grid x:Name="ToolsHost" Visibility="Collapsed" Background="{DynamicResource Surface}" ClipToBounds="True" />
+    </Grid>
   </Grid>
 </Window>

@@ -72,6 +72,7 @@ public partial class MainWindow
 
     private void DisposeView(BrowserTab tab)
     {
+        CloseTools(tab);
         if (tab.View is { } view)
         {
             ViewHost.Children.Remove(view);
@@ -110,6 +111,7 @@ public partial class MainWindow
     private void Configure(BrowserTab tab, CoreWebView2 core)
     {
         core.Settings.AreHostObjectsAllowed = false;
+        core.Settings.AreDevToolsEnabled = false; // замість стандартних — власні, див. DevToolsPanel
         core.SetVirtualHostNameToFolderMapping(AddressParser.InternalHost,
             Path.Combine(AppContext.BaseDirectory, "pages"), CoreWebView2HostResourceAccessKind.DenyCors);
         ApplyEngineSettings(core);
@@ -157,6 +159,7 @@ public partial class MainWindow
         core.NewWindowRequested += (_, e) => OnNewWindow(tab, e);
         core.DownloadStarting += (_, e) => TrackDownload(e.DownloadOperation);
         core.WebMessageReceived += OnPageMessage;
+        core.ContextMenuRequested += (_, e) => AddInspectItem(tab, core, e);
         core.ProcessFailed += (_, e) => Dispatcher.BeginInvoke(() => OnProcessFailed(tab, e.ProcessFailedKind));
     }
 
@@ -440,6 +443,7 @@ public partial class MainWindow
         var json = JsonSerializer.Serialize(new { look = Look() }, JsonFile.Options);
         foreach (var tab in Tabs)
             if (tab.Core is { } core && AddressParser.InternalPage(core.Source) is not null) core.PostWebMessageAsJson(json);
+        foreach (var tab in Tabs) tab.Tools?.Command(new { look = Look() });
     }
 
     private void Reply(CoreWebView2 core, string page, string query, string? notice = null)
