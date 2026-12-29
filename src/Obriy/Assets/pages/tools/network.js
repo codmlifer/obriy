@@ -49,7 +49,7 @@ function drawNet() {
       r.cells[0].textContent = shortName(r.request.url); r.cells[0].title = r.request.url;
       r.cells[2].textContent = r.request.method;
     }
-    const cached = r.response?.fromDiskCache || r.response?.fromServiceWorker;
+    const cached = r.response?.fromDiskCache || r.response?.fromServiceWorker || (r.size === 0 && r.status === 200); // з пам'яті рушій віддає 0 байтів
     r.cells[1].textContent = r.failed ?? r.status ?? 'очікує';
     r.cells[3].textContent = TYPE[r.type] ?? 'інше';
     r.cells[4].textContent = cached ? 'з кешу' : bytes(r.size);

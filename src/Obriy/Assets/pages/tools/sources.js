@@ -66,12 +66,12 @@ function drawCode() {
   const now = paused && fileOfFrame()?.url === file?.url ? paused.callFrames[frameAt].location.lineNumber : -1;
   const rows = [];
   for (let i = first; i < last; i++) {
-    const number = el('i', { textContent: i + 1 }), row = el('div', { className: 'line' }, number);
+    const number = el('i', { textContent: i + 1 }), text = el('span'), row = el('div', { className: 'line' }, number, text);
     if (breakpoints.has(`${file.url}:${i}`)) row.classList.add('stop');
     if (i === now) row.classList.add('now'); else if (i === hit && hit > 0) row.classList.add('hit');
     if (file.scriptId) { number.title = 'Поставити або прибрати точку зупину'; number.addEventListener('click', () => toggleBreakpoint(i)); }
-    for (const [kind, text] of highlight(lines[i].slice(0, 3000))) row.append(kind ? span(kind, text) : text);
-    if (lines[i].length > 3000) row.append(span('c', ` … ще ${lines[i].length - 3000} символів`));
+    for (const [kind, part] of highlight(lines[i].slice(0, 3000))) text.append(kind ? span(kind, part) : part);
+    if (lines[i].length > 3000) text.append(span('c', ` … ще ${lines[i].length - 3000} символів`));
     rows.push(row);
   }
   inside.replaceChildren(...rows);
@@ -128,7 +128,7 @@ function drawDebug() {
     out.push(group(`Призупинено: ${why}`));
     if (paused.data?.description) out.push(el('div', { className: 'scope d' }, paused.data.description.split('\n')[0]));
     out.push(group('Стек викликів'), ...paused.callFrames.map((f, i) => {
-      const b = el('button', { className: 'frame' + (i === frameAt ? ' on' : '') }, f.functionName || '(анонімна)', el('small', { textContent: `${shortName(urlOf(f))}:${f.location.lineNumber + 1}` }));
+      const b = el('button', { className: 'frame' + (i === frameAt ? ' on' : '') }, f.functionName || '(анонімна)', el('small', { textContent: urlOf(f) ? `${shortName(urlOf(f))}:${f.location.lineNumber + 1}` : 'без файла' }));
       b.addEventListener('click', () => showFrame(i));
       return b;
     }), group('Змінні'));
