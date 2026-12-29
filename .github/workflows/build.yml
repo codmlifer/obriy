@@ -1,0 +1,89 @@
+name: Збірка
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Визначити версію
+        id: version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Тег $env:GITHUB_REF_NAME не збігається з версією $version у Directory.Build.props"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Тести
+        run: dotnet test tests/Obriy.Tests -c Release
+
+      - name: Зібрати застосунок
+        run: dotnet publish src/Obriy -c Release -r win-x64 --self-contained -p:DebugType=none -o dist/app
+
+      - name: Перевірити склад збірки
+        shell: pwsh
+        run: |
+          foreach ($file in 'Obriy.exe', 'WebView2Loader.dll', 'pages/newtab.html', 'pages/app.js') {
+            if (-not (Test-Path "dist/app/$file") -and -not (Get-ChildItem dist/app -Recurse -Filter (Split-Path $file -Leaf))) { throw "Немає $file" }
+          }
+
+      - name: Зібрати інсталятор
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          & $iscc "/DAppVersion=$env:VERSION" installer/obriy.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive dist/app/* "dist/Obriy-$env:VERSION-portable.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Obriy-${{ steps.version.outputs.version }}
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: Obriy-${{ needs.build.outputs.version }}
+          path: dist
+      - name: Опублікувати реліз
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --title "Обрій ${TAG#v}" --generate-notes

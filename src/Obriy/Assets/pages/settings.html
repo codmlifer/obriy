@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Налаштування</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main><header><h1>Налаштування</h1></header><p id="notice" role="status"></p>
+<h2>Пошук і запуск</h2>
+<label class="setting"><span>Пошукова система</span><select data-key="searchEngine"><option>Google</option><option>DuckDuckGo</option><option>Bing</option><option>Brave</option></select></label>
+<label class="setting"><span>Домашня сторінка<small>Якщо порожньо, відкривається нова вкладка</small></span><input type="text" data-key="homePage" placeholder="example.com"></label>
+<label class="setting"><span>Відновлювати вкладки після запуску</span><input type="checkbox" data-key="restoreSession"></label>
+<h2>Вигляд</h2>
+<label class="setting"><span>Тема</span><select data-key="theme"><option value="System">Як у Windows</option><option value="Light">Світла</option><option value="Dark">Темна</option></select></label>
+<label class="setting"><span>Показувати панель закладок</span><input type="checkbox" data-key="showBookmarksBar"></label>
+<h2>Приватність</h2>
+<label class="setting"><span>Захист від стеження<small>Суворий рівень може ламати деякі сайти</small></span><select data-key="tracking"><option value="None">Вимкнено</option><option value="Basic">Базовий</option><option value="Balanced">Збалансований</option><option value="Strict">Суворий</option></select></label>
+<label class="setting"><span>Пропонувати зберігати паролі</span><input type="checkbox" data-key="savePasswords"></label>
+<div class="actions"><button id="clearHistory">Очистити історію</button><button id="clearSiteData">Очистити cookie та кеш</button><button id="clearPasswords">Видалити паролі та дані форм</button></div>
+<footer id="about"></footer></main>
+<script src="app.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
