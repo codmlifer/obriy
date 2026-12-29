@@ -547,7 +547,15 @@ public partial class MainWindow : Window
         var maximized = WindowState == WindowState.Maximized;
         MaximizeBtn.Content = maximized ? "\uE923" : "\uE922";
         // Розгорнуте вікно Windows виводить рамку за край екрана — відступаємо рівно на цю частину.
-        Root.Margin = maximized && !_fullScreen ? WindowBounds.Overflow(this) : new Thickness(0);
+        SetFrameMargin();
+        // Остаточну рамку Windows застосовує вже після зміни стану, тому рахуємо ще раз.
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, SetFrameMargin);
+    }
+
+    private void SetFrameMargin()
+    {
+        if (IsClosing) return;
+        Root.Margin = WindowState == WindowState.Maximized && !_fullScreen ? WindowBounds.Overflow(this) : new Thickness(0);
     }
 
     private async void ToggleFullScreen()
