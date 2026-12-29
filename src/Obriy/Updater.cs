@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
-using System.Text.Json;
 using System.Windows.Threading;
 using Obriy.Core;
 
@@ -17,6 +16,8 @@ public enum UpdateState { Idle, Checking, Downloading, Ready, Latest, Failed }
 /// </summary>
 public sealed class Updater
 {
+    // Current оголошено першим: він потрібен, щоб створити Http
+    public static Version Current { get; } = typeof(App).Assembly.GetName().Version!;
     private static readonly HttpClient Http = CreateClient();
     private readonly BrowserServices _services;
     private readonly string _folder;
@@ -25,7 +26,6 @@ public sealed class Updater
     private UpdatePackage? _package;
     private bool _relaunch, _busy;
 
-    public static Version Current { get; } = typeof(App).Assembly.GetName().Version!;
     public UpdateState State { get; private set; }
     public int Percent { get; private set; }
     public string Error { get; private set; } = "";
@@ -95,8 +95,7 @@ public sealed class Updater
             }
             Set(UpdateState.Ready);
         }
-        catch (Exception e) when (e is HttpRequestException or IOException or UnauthorizedAccessException or TaskCanceledException
-                                      or JsonException or FormatException or KeyNotFoundException or InvalidOperationException)
+        catch (Exception e) // перевірка йде у фоні, тож інакше про збій ніхто не дізнався б
         {
             // Немає мережі — звична річ, у журнал пишемо лише справжні збої
             if (e is not (HttpRequestException or TaskCanceledException)) _services.Log(e);
