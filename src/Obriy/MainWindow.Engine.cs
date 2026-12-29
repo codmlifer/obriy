@@ -409,6 +409,8 @@ public partial class MainWindow
                 if (_services.Settings.TrySet(Text("key"), Text("value"))) _services.NotifySettings();
                 Reply(core, page, "");
                 break;
+            case "checkUpdate": _ = App.Current.Updater.CheckAsync(); break;
+            case "installUpdate": App.Current.Updater.RestartNow(); break;
             case "clearHistory":
                 _services.History.Clear();
                 _services.MarkDirty("history");
@@ -446,6 +448,24 @@ public partial class MainWindow
         foreach (var tab in Tabs) tab.Tools?.Command(new { look = Look() });
     }
 
+    private static object UpdateInfo()
+    {
+        var u = App.Current.Updater;
+        return new { u.State, u.Percent, u.Error, version = u.NewVersion };
+    }
+
+    /// <summary>Стан оновлення змінився: повідомляємо відкриті налаштування та пропонуємо перезапуск.</summary>
+    public void ShowUpdate()
+    {
+        var json = JsonSerializer.Serialize(new { update = UpdateInfo() }, JsonFile.Options);
+        foreach (var tab in Tabs)
+            if (tab.Core is { } core && AddressParser.InternalPage(core.Source) == "settings") core.PostWebMessageAsJson(json);
+        var updater = App.Current.Updater;
+        if (updater.State == UpdateState.Ready)
+            ShowNotice($"Обрій {updater.NewVersion} завантажено. " + (_services.Settings.AutoUpdate
+                ? "Оновлення встановиться, коли ви закриєте браузер." : "Щоб оновитися, перезапустіть браузер."), "Перезапустити зараз", updater.RestartNow);
+    }
+
     private void Reply(CoreWebView2 core, string page, string query, string? notice = null)
     {
         object data = page switch
@@ -467,7 +487,8 @@ public partial class MainWindow
             _ => new
             {
                 settings = _services.Settings,
-                version = typeof(App).Assembly.GetName().Version?.ToString(3),
+                version = Updater.Current.ToString(3),
+                update = UpdateInfo(),
                 engineVersion = core.Environment.BrowserVersionString,
             },
         };

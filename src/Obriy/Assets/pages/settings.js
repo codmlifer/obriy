@@ -16,7 +16,21 @@ for (const [id, place] of Object.entries(PLACES)) {
   cards[id] = input;
 }
 
+let ready = false;
+$('update').addEventListener('click', () => send(ready ? 'installUpdate' : 'checkUpdate'));
+function showUpdate(u) {
+  ready = u.state === 'Ready';
+  $('update').textContent = ready ? 'Перезапустити й оновити' : 'Перевірити оновлення';
+  $('update').disabled = u.state === 'Checking' || u.state === 'Downloading';
+  $('updateState').textContent = {
+    Idle: '', Checking: 'Шукаю нову версію…', Downloading: `Завантажую Обрій ${u.version}: ${u.percent}%`, Ready: `Обрій ${u.version} готовий до встановлення.`,
+    Latest: 'У вас найновіша версія.', Failed: 'Не вдалося оновити. ' + u.error,
+  }[u.state];
+}
+host.addEventListener('message', e => { if (e.data.update) showUpdate(e.data.update); });
+
 onData((data, notice) => {
+  showUpdate(data.update);
   cards[data.settings.style].checked = true;
   for (const field of fields) {
     const value = data.settings[field.dataset.key];

@@ -9,23 +9,31 @@ namespace Obriy;
 public partial class App : Application
 {
     private SingleInstance? _instance;
-    private bool _exiting;
+    private bool _exiting, _windowsIsClosing;
 
     public BrowserServices Services { get; private set; } = null!;
+    public Updater Updater { get; private set; } = null!;
     public static new App Current => (App)Application.Current;
     public IEnumerable<MainWindow> BrowserWindows => Windows.OfType<MainWindow>().Where(w => !w.IsClosing);
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args is [Updater.ApplyArgument, ..])
+        {
+            Updater.Apply(e.Args);
+            Shutdown();
+            return;
+        }
         var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Obriy");
         var urls = new List<string>();
-        var isPrivate = false;
+        bool isPrivate = false, restore = false;
         for (var i = 0; i < e.Args.Length; i++)
         {
             var arg = e.Args[i];
             if (arg == "--data-dir" && i + 1 < e.Args.Length) dataDir = Path.GetFullPath(e.Args[++i]);
             else if (arg == "--private") isPrivate = true;
+            else if (arg == "--restore") restore = true; // перезапуск після оновлення
             else if (File.Exists(arg)) urls.Add(new Uri(Path.GetFullPath(arg)).AbsoluteUri);
             else if (AddressParser.IsNavigable(arg)) urls.Add(arg);
         }
@@ -63,7 +71,7 @@ public partial class App : Application
         Services.SettingsChanged += ApplyTheme;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
-        var session = Services.Settings.RestoreSession ? Services.LoadSession() : [];
+        var session = Services.Settings.RestoreSession || restore ? Services.LoadSession() : [];
         if (isPrivate) OpenWindow(true, urls);
         else if (session.Count == 0) OpenWindow(false, urls);
         else
@@ -72,6 +80,9 @@ public partial class App : Application
                 new MainWindow(Services, false, session[i], i == 0 ? urls : []).Show();
         }
 
+        Updater = new Updater(Services);
+        Updater.Changed += () => { foreach (var window in BrowserWindows) window.ShowUpdate(); };
+        SessionEnding += (_, _) => _windowsIsClosing = true;
         _ = _instance.ListenAsync(r => Dispatcher.Invoke(() => HandleLaunch(r)));
     }
 
@@ -141,6 +152,7 @@ public partial class App : Application
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         Services?.Flush();
         _instance?.Dispose();
+        Updater?.InstallOnExit(_windowsIsClosing);
         base.OnExit(e);
     }
 }

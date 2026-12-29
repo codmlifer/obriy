@@ -59,3 +59,18 @@ Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueN
 
 [Run]
 Filename: "{app}\Obriy.exe"; Description: "{cm:LaunchProgram,Обрій}"; Flags: nowait postinstall skipifsilent
+; Після автооновлення: запускаємо знову, лише якщо користувач попросив перезапустити
+Filename: "{app}\Obriy.exe"; Parameters: "{code:RelaunchArgs}"; Flags: nowait skipifnotsilent; Check: Relaunch
+
+[Code]
+function Relaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
+
+function RelaunchArgs(Param: String): String;
+begin
+  Result := '--restore';
+  if ExpandConstant('{param:PROFILE|}') <> '' then
+    Result := Result + ' --data-dir "' + ExpandConstant('{param:PROFILE|}') + '"';
+end;

@@ -455,6 +455,7 @@ public partial class MainWindow : Window
         Item("Інструменти розробника", "F12", ToggleTools, ready);
         menu.Items.Add(new Separator());
         Item("Налаштування", "", () => OpenPage("settings"));
+        if (App.Current.Updater.State == UpdateState.Ready) Item("Перезапустити й оновити", "", App.Current.Updater.RestartNow);
         Item("Вийти", "", App.Current.ExitAll);
         if (IsPrivate) ThemeManager.Apply(menu.Resources, Palettes.Private, _services.Settings.Style);
         menu.IsOpen = true;

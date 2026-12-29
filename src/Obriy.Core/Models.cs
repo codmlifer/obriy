@@ -17,6 +17,8 @@ public sealed class BrowserSettings
     public bool RestoreSession { get; set; } = true;
     public bool ShowBookmarksBar { get; set; } = true;
     public bool SavePasswords { get; set; } = true;
+    /// <summary>Завантажувати нові версії самостійно й встановлювати їх під час закриття браузера.</summary>
+    public bool AutoUpdate { get; set; } = true;
     /// <summary>Де стоять інструменти розробника: bottom або right.</summary>
     public string ToolsDock { get; set; } = "bottom";
     public double ToolsHeight { get; set; } = 340;
@@ -39,6 +41,7 @@ public sealed class BrowserSettings
             case "restoreSession" when bool.TryParse(value, out var b): RestoreSession = b; return true;
             case "showBookmarksBar" when bool.TryParse(value, out var b): ShowBookmarksBar = b; return true;
             case "savePasswords" when bool.TryParse(value, out var b): SavePasswords = b; return true;
+            case "autoUpdate" when bool.TryParse(value, out var b): AutoUpdate = b; return true;
             default: return false;
         }
     }
