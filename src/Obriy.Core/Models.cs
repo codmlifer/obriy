@@ -17,6 +17,9 @@ public sealed class BrowserSettings
     public bool RestoreSession { get; set; } = true;
     public bool ShowBookmarksBar { get; set; } = true;
     public bool SavePasswords { get; set; } = true;
+    public bool BlockAds { get; set; } = true;
+    /// <summary>Сайти, на яких користувач вимкнув блокування реклами.</summary>
+    public List<string> AdsAllowedOn { get; set; } = [];
     /// <summary>Завантажувати нові версії самостійно й встановлювати їх під час закриття браузера.</summary>
     public bool AutoUpdate { get; set; } = true;
     /// <summary>Де стоять інструменти розробника: bottom або right.</summary>
@@ -42,6 +45,7 @@ public sealed class BrowserSettings
             case "showBookmarksBar" when bool.TryParse(value, out var b): ShowBookmarksBar = b; return true;
             case "savePasswords" when bool.TryParse(value, out var b): SavePasswords = b; return true;
             case "autoUpdate" when bool.TryParse(value, out var b): AutoUpdate = b; return true;
+            case "blockAds" when bool.TryParse(value, out var b): BlockAds = b; return true;
             default: return false;
         }
     }
@@ -58,8 +62,13 @@ public sealed class HistoryEntry
     public DateTimeOffset VisitedAt { get; set; }
 }
 
+/// <summary>Закладка або папка. Порядок у списку — це й порядок показу.</summary>
 public sealed class Bookmark
 {
+    public Guid Id { get; set; } = Guid.NewGuid();
+    /// <summary>Папка, у якій лежить; null — панель закладок.</summary>
+    public Guid? Parent { get; set; }
+    public bool IsFolder { get; set; }
     public string Url { get; set; } = "";
     public string Title { get; set; } = "";
     public DateTimeOffset AddedAt { get; set; }
@@ -81,6 +90,8 @@ public sealed class SessionTab
 {
     public string Url { get; set; } = "";
     public string Title { get; set; } = "";
+    /// <summary>Номер вкладки, показаної поруч із цією.</summary>
+    public int? Beside { get; set; }
 }
 
 public sealed class SessionWindow

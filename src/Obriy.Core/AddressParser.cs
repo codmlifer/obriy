@@ -10,7 +10,7 @@ public static partial class AddressParser
     public const string InternalHost = "obriy.example";
 
     public static readonly IReadOnlyList<string> Pages =
-        ["newtab", "history", "bookmarks", "downloads", "settings"];
+        ["newtab", "history", "bookmarks", "downloads", "settings", "reader"];
 
     [GeneratedRegex(@"^[^\s/:?#@]+\.([a-z]{2,63}|xn--[a-z0-9-]+|\p{L}{2,63})\.?(:\d{1,5})?([/?#].*)?$", RegexOptions.IgnoreCase)]
     private static partial Regex DomainPattern();
