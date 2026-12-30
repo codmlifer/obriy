@@ -58,7 +58,7 @@
           <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Hover}" />
         </Trigger>
         <DataTrigger Binding="{Binding IsBeside}" Value="True">
-          <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Hover}" />
+          <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Field}" />
           <Setter TargetName="Caption" Property="Foreground" Value="{DynamicResource Text}" />
         </DataTrigger>
         <DataTrigger Binding="{Binding IsActive}" Value="True">
@@ -229,7 +229,7 @@
                       Click="Bookmark_Click" MouseDown="Bookmark_MouseDown" MouseRightButtonUp="Bookmark_RightUp"
                       AutomationProperties.Name="{Binding Title}">
                 <StackPanel Orientation="Horizontal">
-                  <TextBlock x:Name="FolderGlyph" Text="&#xE8B7;" FontFamily="{StaticResource Glyphs}" FontSize="12.5" Margin="0,0,6,0" VerticalAlignment="Center"
+                  <TextBlock x:Name="FolderGlyph" Text="&#xF12B;" FontFamily="{StaticResource Glyphs}" FontSize="12.5" Margin="0,0,6,0" VerticalAlignment="Center"
                              Foreground="{DynamicResource Accent}" Visibility="{Binding IsFolder, Converter={StaticResource Show}}" />
                   <TextBlock Text="{Binding Title}" MaxWidth="170" TextTrimming="CharacterEllipsis" FontSize="12.5" />
                 </StackPanel>

@@ -58,7 +58,8 @@ public partial class MainWindow
                 _services.NotifyBookmarks();
             });
             item.IsChecked = bookmark.Parent == id;
-            item.Padding = new Thickness(item.Padding.Left + depth * 14, item.Padding.Top, item.Padding.Right, item.Padding.Bottom);
+            item.Header = new TextBlock { Text = title.Length > 60 ? title[..60] + "…" : title, Margin = new Thickness(depth * 14, 0, 0, 0) };
+            System.Windows.Automation.AutomationProperties.SetName(item, title);
             menu.Items.Add(item);
         }
         Folder("Панель закладок", null, 0);
