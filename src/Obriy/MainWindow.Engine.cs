@@ -29,6 +29,8 @@ public partial class MainWindow
             var view = new WebView2();
             tab.View = view;
             ViewHost.Children.Add(view);
+            // Клацнули в сусідню сторінку — тепер працюємо з нею
+            view.GotFocus += (_, _) => Dispatcher.BeginInvoke(() => { if (tab == _active?.Partner) Activate(tab); });
             ArrangeViews();
             await view.EnsureCoreWebView2Async(environment, options);
             if (tab.IsClosed) return;
@@ -55,18 +57,6 @@ public partial class MainWindow
             DisposeView(tab);
             if (tab == _active)
                 ShowNotice("Не вдалося відкрити вкладку: " + e.Message, "Спробувати ще раз", () => _ = EnsureViewAsync(tab));
-        }
-    }
-
-    /// <summary>Неактивні вкладки сховані. Ще не готові тримаємо за межами екрана: схований WebView не ініціалізується.</summary>
-    private void ArrangeViews()
-    {
-        foreach (var tab in Tabs)
-        {
-            if (tab.View is not { } view) continue;
-            var active = tab == _active;
-            view.Margin = active || tab.Core is not null ? new Thickness(0) : new Thickness(-20000, 0, 20000, 0);
-            view.Visibility = active || tab.Core is null ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 
@@ -115,6 +105,7 @@ public partial class MainWindow
         core.SetVirtualHostNameToFolderMapping(AddressParser.InternalHost,
             Path.Combine(AppContext.BaseDirectory, "pages"), CoreWebView2HostResourceAccessKind.DenyCors);
         ApplyEngineSettings(core);
+        ConfigureAds(tab, core);
 
         core.NavigationStarting += (_, _) =>
         {
@@ -154,7 +145,7 @@ public partial class MainWindow
         core.FaviconChanged += async (_, _) => await UpdateIconAsync(tab, core);
         core.IsDocumentPlayingAudioChanged += (_, _) => tab.IsAudible = core.IsDocumentPlayingAudio;
         core.IsMutedChanged += (_, _) => tab.IsMuted = core.IsMuted;
-        core.ContainsFullScreenElementChanged += (_, _) => { if (tab == _active) SetFullScreen(core.ContainsFullScreenElement); };
+        core.ContainsFullScreenElementChanged += (_, _) => { if (tab == _active) { ArrangeViews(); SetFullScreen(core.ContainsFullScreenElement); } };
         core.WindowCloseRequested += (_, _) => Dispatcher.BeginInvoke(() => CloseTab(tab));
         core.NewWindowRequested += (_, e) => OnNewWindow(tab, e);
         core.DownloadStarting += (_, e) => TrackDownload(e.DownloadOperation);
@@ -185,7 +176,12 @@ public partial class MainWindow
 
     private void OnSettingsChanged()
     {
-        foreach (var tab in Tabs) if (tab.Core is { } core) ApplyEngineSettings(core);
+        foreach (var tab in Tabs)
+        {
+            if (tab.Core is not { } core) continue;
+            ApplyEngineSettings(core);
+            UpdateAdsAllowed(tab, tab.Url);
+        }
         RefreshBookmarks();
     }
 
@@ -226,6 +222,14 @@ public partial class MainWindow
             var url = e.Uri;
             if (opener == _active && AddressParser.IsWeb(url))
                 ShowNotice("Заблоковано спливне вікно: " + AddressParser.HostOf(url), "Відкрити", () => AddTab(url, activate: true));
+            return;
+        }
+
+        if (FilterFor(opener)?.Blocks(e.Uri, opener.PageHost, RequestKind.Popup) == true)
+        {
+            // Рекламне вікно, яке сайт відкриває на будь-яке клацання
+            e.Handled = true;
+            CountBlocked(opener);
             return;
         }
 
@@ -375,6 +379,8 @@ public partial class MainWindow
         if (root.ValueKind != JsonValueKind.Object) return;
         string Text(string name) => root.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
 
+        Guid? Id(string name) => Guid.TryParse(Text(name), out var id) ? id : null;
+
         var command = Text("cmd");
         if (IsPrivate && command is not ("get" or "open" or "search")) return;
         switch (command)
@@ -392,9 +398,29 @@ public partial class MainWindow
                 if (_services.History.Remove(id)) _services.MarkDirty("history");
                 Reply(core, page, Text("query"));
                 break;
-            case "removeBookmark":
-                if (_services.Bookmarks.Remove(Text("url"))) _services.NotifyBookmarks();
-                Reply(core, page, Text("query"));
+            case "addFolder":
+                _services.Bookmarks.AddFolder(Text("title"), DateTimeOffset.Now, Id("parent"));
+                _services.NotifyBookmarks();
+                Reply(core, page, "");
+                break;
+            case "renameBookmark" when Id("id") is { } id:
+                if (_services.Bookmarks.Rename(id, Text("title"))) _services.NotifyBookmarks();
+                Reply(core, page, "");
+                break;
+            case "moveBookmark" when Id("id") is { } id:
+                if (_services.Bookmarks.Move(id, Id("parent"), Id("before"))) _services.NotifyBookmarks();
+                Reply(core, page, "");
+                break;
+            case "deleteBookmark" when Id("id") is { } id:
+                if (_services.Bookmarks.Delete(id)) _services.NotifyBookmarks();
+                Reply(core, page, "");
+                break;
+            case "allowAds":
+                if (_services.Settings.AdsAllowedOn.Remove(Text("host"))) _services.NotifySettings();
+                Reply(core, page, "");
+                break;
+            case "import":
+                Reply(core, page, "", await ImportAsync(Text("id"), Text("what")));
                 break;
             case "showDownload" when Guid.TryParse(Text("id"), out var id):
                 if (_services.Downloads.Find(d => d.Id == id) is { } record && File.Exists(record.FilePath))
@@ -448,6 +474,37 @@ public partial class MainWindow
         foreach (var tab in Tabs) tab.Tools?.Command(new { look = Look() });
     }
 
+    private static List<ImportSource> ImportSources()
+    {
+        try
+        {
+            return BrowserImport.Find(Environment.ExpandEnvironmentVariables("%LOCALAPPDATA%"), Environment.ExpandEnvironmentVariables("%APPDATA%"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    private async Task<string> ImportAsync(string id, string what)
+    {
+        if (ImportSources().Find(s => s.Id == id) is not { } source) return "Цей браузер більше не знайдено.";
+        try
+        {
+            if (what == "history")
+            {
+                var added = _services.History.Import(await Task.Run(() => BrowserImport.History(source, 10_000)));
+                _services.MarkDirty("history");
+                return $"{source.Browser}: перенесено записів історії — {added}.";
+            }
+            var count = _services.Bookmarks.Import(source.Browser, await Task.Run(() => BrowserImport.Bookmarks(source)), DateTimeOffset.Now);
+            _services.NotifyBookmarks();
+            return $"{source.Browser}: перенесено закладок — {count}." + (count > 0 ? $" Вони в папці «{source.Browser}»." : "");
+        }
+        catch (Exception e)
+        {
+            _services.Log(e);
+            return $"Не вдалося прочитати дані {source.Browser}. Закрийте його та спробуйте ще раз.";
+        }
+    }
+
     private static object UpdateInfo()
     {
         var u = App.Current.Updater;
@@ -478,6 +535,7 @@ public partial class MainWindow
             },
             "history" => _services.History.Search(query, 500),
             "bookmarks" => _services.Bookmarks.Items,
+            "reader" => new { article = ArticleFor(Tabs.FirstOrDefault(t => t.Core == core)) },
             "downloads" => _services.Downloads.Select(d => new
             {
                 d.Id, d.Url, d.Received, d.Total, d.State, d.StartedAt,
@@ -489,6 +547,8 @@ public partial class MainWindow
                 settings = _services.Settings,
                 version = Updater.Current.ToString(3),
                 update = UpdateInfo(),
+                ads = new { rules = App.Current.Ads.Filter?.RuleCount ?? 0, updated = App.Current.Ads.Updated, problem = App.Current.Ads.Problem },
+                imports = ImportSources().Select(s => new { s.Id, s.Browser, s.Profile }),
                 engineVersion = core.Environment.BrowserVersionString,
             },
         };

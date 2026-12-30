@@ -42,3 +42,20 @@ input,select{background:var(--field);border:1px solid var(--line);border-radius:
 #notice{color:var(--accent);min-height:24px;margin:4px 0}
 #notice:empty{display:none}
 footer{color:var(--muted);font-size:13px;margin-top:36px}
+[hidden]{display:none!important}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+#path{display:flex;flex-wrap:wrap;gap:4px}
+#path button{background:none;padding:4px 10px}
+#path button:hover:enabled{background:var(--hover)}
+#path button:disabled{color:inherit;font-weight:600;cursor:default}
+#path button+button::before{content:"/";margin-right:12px;color:var(--muted);font-weight:400}
+.row a.folder::before{content:"\E8B7";font-family:"Segoe MDL2 Assets";color:var(--accent);margin-right:10px;vertical-align:-1px}
+.row select{padding:2px 6px;font-size:13px;width:120px;opacity:0}
+.row:hover select,.row select:focus,.row:focus-within button,.row:focus-within select{opacity:1}
+.row>input{flex:1;min-width:0;padding:3px 9px}
+.row.dragged{opacity:.45}
+.drop{background:var(--hover)!important;box-shadow:inset 0 2px var(--accent)}
+.found{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.found span{flex:1}
+.found small{color:var(--muted);margin-left:8px}
+.hint{color:var(--muted);margin:8px 0}

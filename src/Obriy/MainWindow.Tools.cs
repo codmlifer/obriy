@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
+using Obriy.Core;
 
 namespace Obriy;
 
@@ -118,7 +119,7 @@ public partial class MainWindow
 
     private void ViewHost_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (_active is { Frame: not null } tab) ArrangeFrame(tab);
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, ArrangeFrames);
     }
 
     /// <summary>Екран пристрою стоїть посередині; якщо не вміщається, зменшується разом із вмістом.</summary>
@@ -130,7 +131,7 @@ public partial class MainWindow
             if (tab.Frame is { } size)
             {
                 const double margin = 14;
-                double width = ViewHost.ActualWidth - 2 * margin, height = ViewHost.ActualHeight - 2 * margin;
+                double width = PaneWidth(tab) - 2 * margin, height = ViewHost.ActualHeight - 2 * margin;
                 scale = Math.Max(.05, Math.Min(1, Math.Min(width / size.Width, height / size.Height)));
                 view.Width = Math.Round(size.Width * scale);
                 view.Height = Math.Round(size.Height * scale);
@@ -160,6 +161,13 @@ public partial class MainWindow
     private void AddInspectItem(BrowserTab tab, CoreWebView2 core, CoreWebView2ContextMenuRequestedEventArgs e)
     {
         var environment = core.Environment;
+        if (e.ContextMenuTarget.HasLinkUri && AddressParser.IsWeb(e.ContextMenuTarget.LinkUri))
+        {
+            var link = e.ContextMenuTarget.LinkUri;
+            var beside = environment.CreateContextMenuItem("Відкрити посилання поруч", null, CoreWebView2ContextMenuItemKind.Command);
+            beside.CustomItemSelected += (_, _) => Dispatcher.BeginInvoke(() => { if (tab != _active) Activate(tab); OpenBeside(link); });
+            e.MenuItems.Insert(Math.Min(1, e.MenuItems.Count), beside);
+        }
         var item = environment.CreateContextMenuItem("Дослідити елемент", null, CoreWebView2ContextMenuItemKind.Command);
         var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(this);
         var zoom = tab.View?.ZoomFactor ?? 1;

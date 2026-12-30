@@ -17,6 +17,9 @@ public sealed class BrowserServices
     public BookmarkStore Bookmarks { get; }
     public List<DownloadRecord> Downloads { get; }
 
+    /// <summary>Папка, у яку додавали закладку востаннє.</summary>
+    public Guid? LastBookmarkFolder { get; set; }
+
     public event Action? SettingsChanged;
     public event Action? BookmarksChanged;
 

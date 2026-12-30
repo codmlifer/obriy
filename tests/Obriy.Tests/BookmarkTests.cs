@@ -67,7 +67,7 @@ public class BookmarkTests
                 CREATE TABLE urls(id INTEGER PRIMARY KEY, url TEXT, title TEXT, hidden INTEGER);
                 CREATE TABLE visits(id INTEGER PRIMARY KEY, url INTEGER, visit_time INTEGER);
                 INSERT INTO urls VALUES(1,'https://a.com/','A',0),(2,'chrome://settings/','S',0),(3,'https://h.com/','H',1);
-                INSERT INTO visits VALUES(1,1,13411742400000000),(2,2,13411742400000000),(3,3,13411742400000000);
+                INSERT INTO visits VALUES(1,1,13411699200000000),(2,2,13411699200000000),(3,3,13411699200000000);
                 """);
 
             var source = Assert.Single(BrowserImport.Find(root, root));

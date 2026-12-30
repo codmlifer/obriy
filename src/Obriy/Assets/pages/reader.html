@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src https: http:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Режим читання</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<div id="tools" role="toolbar" aria-label="Вигляд тексту">
+<button id="back">Повернутися до сторінки</button>
+<label>Шрифт <select id="font"><option value="book">Книжковий</option><option value="plain">Простий</option><option value="narrow">Вузький</option></select></label>
+<span><button id="smaller" aria-label="Менший текст">А−</button> <button id="larger" aria-label="Більший текст">А+</button></span>
+<label>Ширина <select id="width"><option value="34">Вузька</option><option value="42">Середня</option><option value="56">Широка</option></select></label>
+<fieldset id="papers"><legend>Тло</legend></fieldset>
+</div>
+<article id="article"></article>
+<script src="app.js"></script>
+<script src="reader.js"></script>
+</body>
+</html>

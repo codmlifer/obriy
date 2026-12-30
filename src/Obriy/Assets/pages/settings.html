@@ -17,10 +17,16 @@
 <label class="setting"><span>Рухомий краєвид<small>Вимкніть, щоб заощадити заряд батареї</small></span><input type="checkbox" data-key="animateScene"></label>
 <label class="setting"><span>Тема</span><select data-key="theme"><option value="System">Як у Windows</option><option value="Light">Світла</option><option value="Dark">Темна</option></select></label>
 <label class="setting"><span>Показувати панель закладок</span><input type="checkbox" data-key="showBookmarksBar"></label>
+<h2>Реклама</h2>
+<label class="setting"><span>Блокувати рекламу<small id="adsState"></small></span><input type="checkbox" data-key="blockAds"></label>
+<div id="allowed"></div>
 <h2>Приватність</h2>
 <label class="setting"><span>Захист від стеження<small>Суворий рівень може ламати деякі сайти</small></span><select data-key="tracking"><option value="None">Вимкнено</option><option value="Basic">Базовий</option><option value="Balanced">Збалансований</option><option value="Strict">Суворий</option></select></label>
 <label class="setting"><span>Пропонувати зберігати паролі</span><input type="checkbox" data-key="savePasswords"></label>
 <div class="actions"><button id="clearHistory">Очистити історію</button><button id="clearSiteData">Очистити cookie та кеш</button><button id="clearPasswords">Видалити паролі та дані форм</button></div>
+<h2>Дані з іншого браузера</h2>
+<p class="hint">Закладки потраплять в окрему папку, а історія доповнить вашу. Паролі перенести не можна: рушій браузера не дає до них доступу.</p>
+<div id="imports"></div>
 <h2>Оновлення</h2>
 <label class="setting"><span>Оновлювати автоматично<small>Нова версія завантажиться сама й встановиться, коли ви закриєте браузер</small></span><input type="checkbox" data-key="autoUpdate"></label>
 <div class="actions"><button id="update"></button><span id="updateState" role="status"></span></div>
