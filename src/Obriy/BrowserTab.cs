@@ -12,7 +12,7 @@ public sealed class BrowserTab : INotifyPropertyChanged
     private string _title = "Нова вкладка";
     private string _url = "";
     private ImageSource? _icon;
-    private bool _isActive, _isLoading, _isAudible, _isMuted;
+    private bool _isActive, _isLoading, _isAudible, _isMuted, _isBeside;
 
     public string Title { get => _title; set => Set(ref _title, value); }
     public string Url { get => _url; set => Set(ref _url, value); }
@@ -30,6 +30,21 @@ public sealed class BrowserTab : INotifyPropertyChanged
     public bool IsLoading { get => _isLoading; set => Set(ref _isLoading, value); }
     public bool IsAudible { get => _isAudible; set => Set(ref _isAudible, value); }
     public bool IsMuted { get => _isMuted; set => Set(ref _isMuted, value); }
+
+    /// <summary>Вкладка, показана поруч з активною.</summary>
+    public bool IsBeside { get => _isBeside; set => Set(ref _isBeside, value); }
+    public BrowserTab? Partner { get; set; }
+
+    /// <summary>Хост сторінки, що завантажується або відкрита: від нього залежить, які запити вважати рекламою.</summary>
+    public string PageHost { get; set; } = "";
+    public bool AdsAllowed { get; set; }
+    public int Blocked { get; set; }
+    /// <summary>Класи й ідентифікатори сторінки, для яких правила вже застосовано.</summary>
+    public HashSet<string> SeenNames { get; } = [];
+
+    /// <summary>Стаття для режиму читання (JSON) та адреса, з якої її взято.</summary>
+    public string? Article { get; set; }
+    public string ArticleUrl { get; set; } = "";
 
     /// <summary>Адреса, яку треба відкрити, щойно WebView буде готовий.</summary>
     public string? PendingUrl { get; set; }

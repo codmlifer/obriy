@@ -74,6 +74,9 @@ public partial class MainWindow : Window
                         Url = saved.Url,
                         Title = saved.Title.Length > 0 ? saved.Title : AddressParser.HostOf(saved.Url),
                     });
+                for (var i = 0; i < session.Tabs.Count; i++)
+                    if (session.Tabs[i].Beside is { } j && j > i && j < Tabs.Count && Tabs[i].Partner is null && Tabs[j].Partner is null)
+                        (Tabs[i].Partner, Tabs[j].Partner) = (Tabs[j], Tabs[i]);
                 if (urls.Count == 0 && Tabs.Count > 0)
                     Activate(Tabs[Math.Clamp(session.Active, 0, Tabs.Count - 1)]);
             }
@@ -110,6 +113,7 @@ public partial class MainWindow : Window
         _active = tab;
         tab.IsActive = true;
         _ = EnsureViewAsync(tab);
+        if (tab.Partner is not null) _ = EnsureViewAsync(tab.Partner);
         ArrangeViews();
         ArrangeTools();
         UpdateAddress(force: true);
@@ -130,7 +134,9 @@ public partial class MainWindow : Window
         if (!IsPrivate && AddressParser.IsWeb(tab.Url)) _closedTabs.Push(tab.Url);
         if (Tabs.Count == 1) { Close(); return; }
 
-        if (tab == _active) Activate(Tabs[index == Tabs.Count - 1 ? index - 1 : index + 1]);
+        var partner = tab.Partner;
+        Unpair(tab);
+        if (tab == _active) Activate(partner ?? Tabs[index == Tabs.Count - 1 ? index - 1 : index + 1]);
         Tabs.Remove(tab);
         tab.IsClosed = true;
         DisposeView(tab);
@@ -160,7 +166,12 @@ public partial class MainWindow : Window
         var saved = Tabs.Where(t => AddressParser.IsNavigable(t.Url)).ToList();
         return new SessionWindow
         {
-            Tabs = saved.Select(t => new SessionTab { Url = t.Url, Title = t.Title }).ToList(),
+            Tabs = saved.Select(t => new SessionTab
+            {
+                Url = t.Url,
+                Title = t.Title,
+                Beside = t.Partner is { } p && saved.IndexOf(p) is >= 0 and var at ? at : null,
+            }).ToList(),
             Active = _active is null ? 0 : Math.Max(0, saved.IndexOf(_active)),
         };
     }
@@ -193,7 +204,7 @@ public partial class MainWindow : Window
         }
         var target = Math.Clamp((int)(x / (TabItems.ActualWidth / Tabs.Count)), 0, Tabs.Count - 1);
         var current = Tabs.IndexOf(_dragTab);
-        if (current >= 0 && target != current) { Tabs.Move(current, target); SessionChanged(); }
+        if (current >= 0 && target != current) { Tabs.Move(current, target); ArrangeViews(); SessionChanged(); }
     }
 
     private void Tabs_MouseUp(object sender, MouseButtonEventArgs e)
@@ -250,6 +261,8 @@ public partial class MainWindow : Window
         SecurityText.Text = "Не захищено";
         SecurityText.Visibility = unsafeSite ? Visibility.Visible : Visibility.Collapsed;
         UpdateStar();
+        UpdateShield();
+        UpdateReader();
     }
 
     private void UpdateStar()
@@ -258,7 +271,7 @@ public partial class MainWindow : Window
         var marked = _services.Bookmarks.Contains(url);
         StarBtn.Visibility = AddressParser.IsWeb(url) ? Visibility.Visible : Visibility.Hidden;
         StarBtn.Content = marked ? "\uE735" : "\uE734";
-        StarBtn.ToolTip = marked ? "Прибрати із закладок (Ctrl+D)" : "Додати до закладок (Ctrl+D)";
+        StarBtn.ToolTip = marked ? "Змінити або видалити закладку (Ctrl+D)" : "Додати до закладок (Ctrl+D)";
         StarBtn.SetResourceReference(ForegroundProperty, marked ? "Accent" : "Muted");
     }
 
@@ -340,52 +353,6 @@ public partial class MainWindow : Window
         SuggestPopup.IsOpen = false;
     }
 
-    // ---------- Закладки ----------
-
-    private void RefreshBookmarks()
-    {
-        BookmarkItems.ItemsSource = _services.Bookmarks.Items.ToList();
-        BookmarksRow.Visibility = !_fullScreen && _services.Settings.ShowBookmarksBar && _services.Bookmarks.Items.Count > 0
-            ? Visibility.Visible : Visibility.Collapsed;
-        UpdateStar();
-    }
-
-    private void ToggleBookmark()
-    {
-        if (_active is null || !AddressParser.IsWeb(_active.Url)) return;
-        _services.Bookmarks.Toggle(_active.Url, _active.Title, DateTimeOffset.Now);
-        _services.NotifyBookmarks();
-    }
-
-    private static Bookmark BookmarkOf(object sender) => (Bookmark)((FrameworkElement)sender).DataContext;
-
-    private void OpenBookmark(Bookmark bookmark, bool newTab)
-    {
-        if (!AddressParser.IsNavigable(bookmark.Url)) return;
-        if (newTab) AddTab(bookmark.Url, activate: false);
-        else Navigate(bookmark.Url);
-    }
-
-    private void Star_Click(object sender, RoutedEventArgs e) => ToggleBookmark();
-    private void Bookmark_Click(object sender, RoutedEventArgs e) =>
-        OpenBookmark(BookmarkOf(sender), Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
-    private void BookmarkOpenTab_Click(object sender, RoutedEventArgs e) => OpenBookmark(BookmarkOf(sender), true);
-    private void Bookmark_MouseDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ChangedButton == MouseButton.Middle) OpenBookmark(BookmarkOf(sender), true);
-    }
-    private void BookmarkRemove_Click(object sender, RoutedEventArgs e)
-    {
-        _services.Bookmarks.Remove(BookmarkOf(sender).Url);
-        _services.NotifyBookmarks();
-    }
-    private void Bookmarks_Wheel(object sender, MouseWheelEventArgs e)
-    {
-        var scroll = (ScrollViewer)sender;
-        scroll.ScrollToHorizontalOffset(scroll.HorizontalOffset - e.Delta);
-        e.Handled = true;
-    }
-
     // ---------- Панель і меню ----------
 
     private void UpdateToolbar()
@@ -448,6 +415,8 @@ public partial class MainWindow : Window
         Item("Зменшити масштаб", "Ctrl+−", () => ZoomBy(1 / 1.1), ready);
         Item("Звичайний масштаб", "Ctrl+0", () => ZoomBy(0), ready);
         Item("На весь екран", "F11", ToggleFullScreen);
+        Item(_active?.Partner is null ? "Дві сторінки поруч" : "Залишити одну сторінку", "Ctrl+\\", ToggleSplit);
+        Item("Режим читання", "F9", ToggleReader, ReaderBtn.Visibility == Visibility.Visible);
         menu.Items.Add(new Separator());
         Item("Знайти на сторінці", "Ctrl+F", OpenFind, ready);
         Item("Друк", "Ctrl+P", () => _active?.Core?.ShowPrintUI(), ready);
@@ -509,7 +478,7 @@ public partial class MainWindow : Window
             },
             (ModifierKeys.Control, Key.D9) => () => Activate(Tabs[^1]),
             (ModifierKeys.Control, Key.L) or (ModifierKeys.Alt, Key.D) or (ModifierKeys.None, Key.F6) => FocusAddress,
-            (ModifierKeys.Control, Key.D) => ToggleBookmark,
+            (ModifierKeys.Control, Key.D) => BookmarkPage,
             (ModifierKeys.Control, Key.H) => () => OpenPage("history"),
             (ModifierKeys.Control, Key.J) => () => OpenPage("downloads"),
             (ModifierKeys.Control | ModifierKeys.Shift, Key.O) => () => OpenPage("bookmarks"),
@@ -520,6 +489,8 @@ public partial class MainWindow : Window
             (ModifierKeys.Alt, Key.Left) => () => _active?.Core?.GoBack(),
             (ModifierKeys.Alt, Key.Right) => () => _active?.Core?.GoForward(),
             (ModifierKeys.Alt, Key.Home) => GoHome,
+            (ModifierKeys.None, Key.F9) => ToggleReader,
+            (ModifierKeys.Control, Key.Oem5) => ToggleSplit,
             (ModifierKeys.None, Key.F11) => ToggleFullScreen,
             (ModifierKeys.None, Key.F12) or (ModifierKeys.Control | ModifierKeys.Shift, Key.I) => ToggleTools,
             (ModifierKeys.Control | ModifierKeys.Shift, Key.J) => () => { if (_active is not null) OpenTools(_active, new { cmd = "show", panel = "console" }); },

@@ -25,7 +25,7 @@
       <Border x:Name="Tab" CornerRadius="10,10,0,0" Background="Transparent"
               ToolTip="{Binding Title}" WindowChrome.IsHitTestVisibleInChrome="True"
               AutomationProperties.Name="{Binding Title}"
-              MouseLeftButtonDown="Tab_MouseDown" MouseDown="Tab_AnyMouseDown">
+              MouseLeftButtonDown="Tab_MouseDown" MouseDown="Tab_AnyMouseDown" MouseRightButtonUp="Tab_RightUp">
         <DockPanel Margin="10,0,6,0" LastChildFill="True">
           <Button x:Name="CloseBtn" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE8BB;"
                   FontSize="8" Width="20" Height="20" Focusable="False" Click="TabClose_Click"
@@ -57,6 +57,10 @@
         <Trigger SourceName="Tab" Property="IsMouseOver" Value="True">
           <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Hover}" />
         </Trigger>
+        <DataTrigger Binding="{Binding IsBeside}" Value="True">
+          <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Field}" />
+          <Setter TargetName="Caption" Property="Foreground" Value="{DynamicResource Text}" />
+        </DataTrigger>
         <DataTrigger Binding="{Binding IsActive}" Value="True">
           <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Surface}" />
           <Setter TargetName="FlareLeft" Property="Visibility" Value="Visible" />
@@ -148,6 +152,15 @@
                        FontSize="12" Foreground="{DynamicResource Danger}" Visibility="Collapsed" />
             <Button x:Name="StarBtn" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE734;" Width="30" Height="24" Margin="0,0,6,0"
                     Click="Star_Click" ToolTip="Додати до закладок (Ctrl+D)" AutomationProperties.Name="Закладка" />
+            <Button x:Name="ReaderBtn" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE736;" Width="30" Height="24"
+                    Click="Reader_Click" Visibility="Collapsed" AutomationProperties.Name="Режим читання" />
+            <Button x:Name="ShieldBtn" DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Height="24" Padding="7,0" Focusable="False"
+                    Click="Shield_Click" Visibility="Collapsed" AutomationProperties.Name="Блокування реклами">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xEA18;" FontFamily="{StaticResource Glyphs}" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" />
+                <TextBlock x:Name="ShieldCount" FontSize="11.5" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" />
+              </StackPanel>
+            </Button>
             <Grid>
               <TextBlock x:Name="AddressHint" Text="Пошук або адреса сайту" FontSize="13.5" VerticalAlignment="Center" Margin="2,0"
                          Foreground="{DynamicResource Muted}" IsHitTestVisible="False" />
@@ -213,14 +226,13 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Button Style="{StaticResource FlatButton}" Height="26" Padding="9,0" Margin="0,0,2,0" ToolTip="{Binding Url}"
-                      Click="Bookmark_Click" MouseDown="Bookmark_MouseDown">
-                <TextBlock Text="{Binding Title}" MaxWidth="170" TextTrimming="CharacterEllipsis" FontSize="12.5" />
-                <Button.ContextMenu>
-                  <ContextMenu>
-                    <MenuItem Header="Відкрити в новій вкладці" Click="BookmarkOpenTab_Click" />
-                    <MenuItem Header="Видалити закладку" Click="BookmarkRemove_Click" />
-                  </ContextMenu>
-                </Button.ContextMenu>
+                      Click="Bookmark_Click" MouseDown="Bookmark_MouseDown" MouseRightButtonUp="Bookmark_RightUp"
+                      AutomationProperties.Name="{Binding Title}">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock x:Name="FolderGlyph" Text="&#xF12B;" FontFamily="{StaticResource Glyphs}" FontSize="12.5" Margin="0,0,6,0" VerticalAlignment="Center"
+                             Foreground="{DynamicResource Accent}" Visibility="{Binding IsFolder, Converter={StaticResource Show}}" />
+                  <TextBlock Text="{Binding Title}" MaxWidth="170" TextTrimming="CharacterEllipsis" FontSize="12.5" />
+                </StackPanel>
               </Button>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
@@ -269,6 +281,10 @@
       <Grid x:Name="ViewHost" Background="{DynamicResource Surface}" ClipToBounds="True" SizeChanged="ViewHost_SizeChanged">
         <Border x:Name="DeviceFrame" Visibility="Collapsed" Background="{DynamicResource Muted}" CornerRadius="8"
                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Border x:Name="PaneMark" Visibility="Collapsed" Height="3" VerticalAlignment="Top" Background="{DynamicResource Accent}" />
+        <GridSplitter x:Name="SplitLine" Visibility="Collapsed" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch" Focusable="False"
+                      Background="{DynamicResource Line}" ResizeBehavior="PreviousAndNext" ResizeDirection="Columns"
+                      DragDelta="SplitLine_DragDelta" DragCompleted="SplitLine_DragCompleted" />
       </Grid>
       <GridSplitter x:Name="ToolsSplitter" Visibility="Collapsed" Background="{DynamicResource Line}" Focusable="False"
                     ResizeBehavior="PreviousAndNext" DragCompleted="ToolsSplitter_DragCompleted" />

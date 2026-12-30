@@ -13,6 +13,7 @@ public partial class App : Application
 
     public BrowserServices Services { get; private set; } = null!;
     public Updater Updater { get; private set; } = null!;
+    public AdBlocker Ads { get; private set; } = null!;
     public static new App Current => (App)Application.Current;
     public IEnumerable<MainWindow> BrowserWindows => Windows.OfType<MainWindow>().Where(w => !w.IsClosing);
 
@@ -58,6 +59,7 @@ public partial class App : Application
         }
 
         Services = new BrowserServices(dataDir);
+        Ads = new AdBlocker(Services);
         DispatcherUnhandledException += (_, args) =>
         {
             Services.Log(args.Exception);
